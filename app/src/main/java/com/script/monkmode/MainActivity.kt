@@ -10,9 +10,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
@@ -21,6 +22,7 @@ import com.script.monkmode.data.AppInfo
 import com.script.monkmode.ui.theme.MonkModeTheme
 
 class MainActivity : ComponentActivity() {
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,12 +53,20 @@ class MainActivity : ComponentActivity() {
             }
             .sortedBy { it.appName }
     }
+
+
 }
 
 @Composable
 fun LauncherScreen(apps: List<AppInfo>) {
 
+
     val context = LocalContext.current
+    var searchText by remember { mutableStateOf("") }
+
+    val filteredApps = apps.filter {
+        it.appName.contains(searchText, ignoreCase = true)
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize()
@@ -74,11 +84,20 @@ fun LauncherScreen(apps: List<AppInfo>) {
                 style = MaterialTheme.typography.headlineLarge
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = { searchText = it },
+                label = { Text("Search Apps") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             LazyColumn {
 
-                items(apps) { app ->
+                items(filteredApps) { app ->
 
                     Text(
                         text = app.appName,
@@ -102,11 +121,14 @@ fun LauncherScreen(apps: List<AppInfo>) {
             }
         }
     }
+
+
 }
 
 @Preview(showBackground = true)
 @Composable
 fun PreviewScreen() {
+
 
     MonkModeTheme {
 
@@ -117,4 +139,6 @@ fun PreviewScreen() {
             )
         )
     }
+
+
 }
