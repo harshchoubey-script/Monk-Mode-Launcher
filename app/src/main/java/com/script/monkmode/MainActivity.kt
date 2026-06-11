@@ -49,7 +49,8 @@ class MainActivity : ComponentActivity() {
             .map {
                 AppInfo(
                     appName = it.loadLabel(pm).toString(),
-                    packageName = it.activityInfo.packageName
+                    packageName = it.activityInfo.packageName,
+                    icon = it.loadIcon(pm)
                 )
             }
             .sortedBy { it.appName }
@@ -129,17 +130,7 @@ fun LauncherScreen(apps: List<AppInfo>) {
 @Preview(showBackground = true)
 @Composable
 fun PreviewScreen() {
-
-
     MonkModeTheme {
-
-        LauncherScreen(
-            listOf(
-                AppInfo("Play Store", "com.android.vending"),
-                AppInfo("Settings", "com.android.settings")
-            )
-        )
+        LauncherScreen(emptyList())
     }
-
-
 }
