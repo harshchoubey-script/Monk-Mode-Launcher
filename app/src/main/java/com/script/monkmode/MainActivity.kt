@@ -1,65 +1,120 @@
 package com.script.monkmode
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
-import com.script.monkmode.ui.theme.MonkModeTheme
-import androidx.compose.foundation.layout.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.MaterialTheme
+import com.script.monkmode.data.AppInfo
+import com.script.monkmode.ui.theme.MonkModeTheme
+
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val apps = getInstalledApps()
+
         setContent {
             MonkModeTheme {
-                Scaffold( modifier = Modifier.fillMaxSize() ) { innerPadding ->
-                    Column(
+                LauncherScreen(apps)
+            }
+        }
+    }
+
+    private fun getInstalledApps(): List<AppInfo> {
+
+        val pm = packageManager
+
+        val intent = Intent(Intent.ACTION_MAIN, null)
+        intent.addCategory(Intent.CATEGORY_LAUNCHER)
+
+        return pm.queryIntentActivities(intent, 0)
+            .map {
+                AppInfo(
+                    appName = it.loadLabel(pm).toString(),
+                    packageName = it.activityInfo.packageName
+                )
+            }
+            .sortedBy { it.appName }
+    }
+}
+
+@Composable
+fun LauncherScreen(apps: List<AppInfo>) {
+
+    val context = LocalContext.current
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize()
+    ) { innerPadding ->
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp)
+        ) {
+
+            Text(
+                text = "MONK MODE",
+                style = MaterialTheme.typography.headlineLarge
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            LazyColumn {
+
+                items(apps) { app ->
+
+                    Text(
+                        text = app.appName,
                         modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Spacer(modifier = Modifier.height(80.dp))
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp)
+                            .clickable {
 
-                        Text(
-                            text = "MONK MODE",
-                            style = MaterialTheme.typography.headlineLarge
-                        )
+                                val launchIntent =
+                                    context.packageManager
+                                        .getLaunchIntentForPackage(
+                                            app.packageName
+                                        )
 
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text(
-                            text = "Minimal Launcher"
-                        )
-                    }
+                                launchIntent?.let {
+                                    context.startActivity(it)
+                                }
+                            }
+                    )
                 }
             }
         }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun PreviewScreen() {
+
     MonkModeTheme {
-        Greeting("Android")
+
+        LauncherScreen(
+            listOf(
+                AppInfo("Play Store", "com.android.vending"),
+                AppInfo("Settings", "com.android.settings")
+            )
+        )
     }
 }
