@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val apps = getInstalledApps()
+        println("TOTAL APPS = ${apps.size}")
 
         setContent {
             MonkModeTheme {
